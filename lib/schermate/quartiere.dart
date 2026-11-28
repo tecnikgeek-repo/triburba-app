@@ -148,7 +148,9 @@ class _SchermataQuartiereState extends State<SchermataQuartiere> {
                         children: [
                           Text('${q['nome']}', style: titolo(26)),
                           Text(
-                            q['citta'] == 'Napoli' ? '${q['municipalita']} · Napoli' : '${q['citta']}',
+                            (q['citta_quartieri'] == true || q['citta'] == 'Napoli') && q['municipalita'] != q['citta']
+                                ? '${q['municipalita']} · ${q['citta']}'
+                                : '${q['citta']}',
                             style: TextStyle(color: testo2, fontSize: 13),
                           ),
                         ],

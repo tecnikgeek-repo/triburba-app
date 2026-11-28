@@ -571,7 +571,7 @@ class _GestioneState extends State<_Gestione> with AutomaticKeepAliveClientMixin
     }
     return _Sezione(
       icona: Icons.map_outlined,
-      intestazione: 'Quartieri di Napoli e comuni delle isole',
+      intestazione: 'Quartieri delle città e comuni delle isole',
       spiega: 'Accendi o spegni i singoli quartieri. Uno spento sparisce da mappa, liste, ricerca e registrazione; i suoi dati restano.',
       figli: righe,
     );

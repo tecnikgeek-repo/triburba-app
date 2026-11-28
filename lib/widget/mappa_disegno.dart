@@ -189,7 +189,7 @@ class _MappaDisegnoState extends State<MappaDisegno> {
         setState(
           () => _scelta = _Scelta(
             nome: z.nome,
-            riga: '${z.dove.isEmpty ? (z.napoli ? 'Quartiere di Napoli' : 'Comune') : z.dove} · ancora spento, si accende con le richieste dei vicini',
+            riga: '${z.dove.isEmpty ? (z.napoli ? 'Quartiere' : 'Comune') : z.dove} · ancora spento, si accende con le richieste dei vicini',
             punto: _aMappa(p, s),
             grigia: z,
           ),

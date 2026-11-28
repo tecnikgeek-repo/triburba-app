@@ -419,7 +419,9 @@ class _SchermataScriviState extends State<SchermataScrivi> {
                 _scelta(
                   'municipalita',
                   Icons.layers_outlined,
-                  casa?['citta'] == 'Napoli' ? 'Tutta la municipalità' : 'Tutto il comune',
+                  (casa?['citta_quartieri'] == true || casa?['citta'] == 'Napoli')
+                      ? (casa?['municipalita'] == casa?['citta'] ? 'Tutti i quartieri della città' : 'Tutta la municipalità')
+                      : 'Tutto il comune',
                   'Arriva subito in tutti i quartieri della ${casa?['municipalita'] ?? 'municipalità'}.',
                 ),
                 _scelta(

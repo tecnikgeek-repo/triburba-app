@@ -46,7 +46,7 @@ Future<bool> apriTamtam(BuildContext context, Post p) async {
               _Opzione(
                 icona: Icons.location_city,
                 colore: oro,
-                titolo: p.citta ? 'È già arrivato a tutta Napoli' : (t['grande'] ?? 'Tutta Napoli'),
+                titolo: p.citta ? 'È già arrivato a ${(t['grande'] ?? 'Tutta Napoli').replaceFirst('Tutta ', 'tutta ')}' : (t['grande'] ?? 'Tutta Napoli'),
                 testo: p.mioRilancio ? 'Hai già rilanciato: tocca per ritirare il tuo voto.' : (t['nota'] ?? ''),
                 attivo: !p.citta || p.mioRilancio,
                 evidenza: p.mioRilancio,
@@ -85,7 +85,7 @@ Future<bool> apriTamtam(BuildContext context, Post p) async {
                     icona: Icons.place_outlined,
                     colore: colore(q.colore),
                     titolo: q.nome,
-                    testo: q.citta == 'Napoli' ? '${q.residenti} residenti' : q.citta,
+                    testo: q.cittaQuartieri ? '${q.residenti} residenti' : q.citta,
                     evidenza: p.mieiTamtam.contains('q:${q.id}'),
                     ritira: p.mieiTamtam.contains('q:${q.id}'),
                     onTap: () => Navigator.pop(c, 'q:${q.id}'),

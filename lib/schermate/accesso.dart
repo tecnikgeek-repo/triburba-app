@@ -473,7 +473,8 @@ class _SchermataIscrizioneState extends State<SchermataIscrizione> {
   }
 }
 
-/// Scelta della città (27/11/2026, come sul sito): prima la città o il comune della Campania; per Napoli poi il quartiere.
+/// Scelta della città (come sul sito): prima la città o il comune della Campania; per le città divise in quartieri
+/// (Napoli, Salerno, Caserta, Avellino, Benevento…: 28/11/2026) poi il quartiere.
 /// Anche i comuni non ancora aperti si scelgono: quando si accendono si entra da soli. Con «la mia città non c'è» si scrive a mano.
 class _SceltaZona extends StatefulWidget {
   const _SceltaZona({required this.dati});
@@ -487,8 +488,8 @@ class _SceltaZona extends StatefulWidget {
 class _SceltaZonaState extends State<_SceltaZona> {
   String _q = '';
 
-  /// secondo passo: i quartieri di Napoli
-  bool _napoli = false;
+  /// secondo passo: i quartieri di questa città (null = primo passo)
+  String? _citta;
   final _cerca = TextEditingController();
 
   @override
@@ -521,7 +522,7 @@ class _SceltaZonaState extends State<_SceltaZona> {
             controller: _cerca,
             onChanged: (v) => setState(() => _q = v),
             decoration: InputDecoration(
-              hintText: _napoli ? 'Cerca il tuo quartiere…' : 'Cerca il tuo comune…',
+              hintText: _citta != null ? 'Cerca il tuo quartiere…' : 'Cerca il tuo comune…',
               prefixIcon: const Icon(Icons.search),
               isDense: true,
             ),
@@ -531,28 +532,29 @@ class _SceltaZonaState extends State<_SceltaZona> {
           child: ListView(
             controller: scorri,
             children: [
-              if (_napoli && _q.isEmpty)
+              if (_citta != null && _q.isEmpty)
                 ListTile(
                   leading: const Icon(Icons.arrow_back_rounded),
                   title: const Text('Tutte le città'),
-                  onTap: () => setState(() => _napoli = false),
+                  onTap: () => setState(() => _citta = null),
                 ),
-              // primo passo: Napoli in cima, poi i comuni provincia per provincia (cercando si vede tutto)
-              if (!_napoli && _va('Napoli'))
-                ListTile(
-                  leading: Icon(Icons.location_city_rounded, color: terracotta),
-                  title: const Text('Napoli', style: TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text('Poi scegli il quartiere', style: TextStyle(color: muto, fontSize: 12)),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => setState(() {
-                    _napoli = true;
-                    _q = '';
-                    _cerca.clear();
-                  }),
-                ),
+              // primo passo: le città divise in quartieri in cima, poi i comuni provincia per provincia (cercando si vede tutto)
+              if (_citta == null)
+                for (final c in widget.dati.cittaConQuartieri.where(_va))
+                  ListTile(
+                    leading: Icon(Icons.location_city_rounded, color: terracotta),
+                    title: Text(c, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text('Poi scegli il quartiere', style: TextStyle(color: muto, fontSize: 12)),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => setState(() {
+                      _citta = c;
+                      _q = '';
+                      _cerca.clear();
+                    }),
+                  ),
               for (final g in widget.dati.gruppi)
-                if ((_q.isNotEmpty || g.$3 == _napoli) && g.$2.any((q) => _va(q.$2))) ...[
-                  _titolo(g.$3 ? g.$1.replaceFirst('Napoli · ', '') : g.$1),
+                if ((_q.isNotEmpty || (g.$3 ? g.$4 == _citta : _citta == null)) && g.$2.any((q) => _va(q.$2))) ...[
+                  _titolo(g.$3 ? (g.$1 == g.$4 ? (_q.isNotEmpty ? g.$4 : 'Quartieri') : (_q.isNotEmpty ? g.$1 : g.$1.replaceFirst('${g.$4} · ', ''))) : g.$1),
                   for (final q in g.$2.where((q) => _va(q.$2)))
                     ListTile(
                       leading: CircleAvatar(radius: 8, backgroundColor: colore(q.$3)),
@@ -561,7 +563,7 @@ class _SceltaZonaState extends State<_SceltaZona> {
                       subtitle: int.tryParse(q.$1) == null
                           ? Text('Non ancora aperto', style: TextStyle(color: muto, fontSize: 12))
                           : null,
-                      onTap: () => Navigator.pop(context, (q.$1, g.$3 ? '${q.$2} · Napoli' : q.$2)),
+                      onTap: () => Navigator.pop(context, (q.$1, g.$3 ? '${q.$2} · ${g.$4}' : q.$2)),
                     ),
                 ],
               if (widget.dati.spenti.any((c) => _va(c.$2))) _titolo('Non ancora aperti'),
@@ -572,7 +574,7 @@ class _SceltaZonaState extends State<_SceltaZona> {
                   subtitle: Text('${x.$3}/${widget.dati.soglia} richieste', style: TextStyle(color: muto, fontSize: 12)),
                   onTap: () => Navigator.pop(context, (x.$1, '${x.$2} (da aprire)')),
                 ),
-              if (!_napoli)
+              if (_citta == null)
               ListTile(
                 leading: Icon(Icons.travel_explore_rounded, color: oro),
                 title: const Text('La mia città non c\'è'),

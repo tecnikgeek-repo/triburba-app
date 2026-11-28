@@ -144,7 +144,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
                     children: [
                       Text(q.nome, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
                       Text(
-                        '${q.residenti} residenti · ${q.post} post${q.citta != 'Napoli' ? ' · ${q.citta}' : ''}',
+                        '${q.residenti} residenti · ${q.post} post${q.citta != 'Napoli' && q.citta != q.nome ? ' · ${q.citta}' : ''}',
                         style: TextStyle(color: muto, fontSize: 12.5),
                       ),
                     ],
@@ -178,7 +178,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
           ),
           const SizedBox(height: 6),
           Text(
-            'I quartieri di Napoli e i comuni della Campania restano nella nebbia finché non li chiede '
+            'I quartieri delle città e i comuni della Campania restano nella nebbia finché non li chiede '
             'abbastanza gente: a ${m.sogliaApertura} richieste si accendono da soli sulla mappa.',
             style: TextStyle(color: testo2, fontSize: 13, height: 1.4),
           ),
