@@ -101,6 +101,10 @@ class _Numeri extends StatelessWidget {
     return Column(
       children: [
         for (var i = 0; i < normali.length; i += 2)
+          // l'ultima casella da sola prende tutta la riga (righe sempre piene)
+          if (i + 1 >= normali.length)
+            Padding(padding: const EdgeInsets.only(bottom: 10), child: SizedBox(width: double.infinity, child: normali[i]))
+          else
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: IntrinsicHeight(
@@ -1186,6 +1190,7 @@ class _VisiteState extends State<_Visite> with AutomaticKeepAliveClientMixin {
           _Numero(icona: Icons.menu_book_outlined, n: _i(r['viste']), testo: 'Pagine viste'),
           _Numero(icona: Icons.auto_awesome_outlined, n: media.toStringAsFixed(1).replaceAll('.', ','), testo: 'Visitatori al giorno, in media'),
           _Numero(icona: Icons.check_rounded, n: _i(r['entrati_oggi']), testo: 'Iscritti attivi oggi'),
+          _Numero(icona: Icons.lock_outline_rounded, n: _i(r['accessi_oggi']), testo: 'Accessi fatti oggi'),
           _Numero(
             icona: Icons.schedule_rounded,
             n: _i(r['unici']) == 0 ? '0' : (_i(r['viste']) / _i(r['unici'])).toStringAsFixed(1).replaceAll('.', ','),
