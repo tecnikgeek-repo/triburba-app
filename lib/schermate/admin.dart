@@ -1185,7 +1185,7 @@ class _VisiteState extends State<_Visite> with AutomaticKeepAliveClientMixin {
         _Numeri([
           _Numero(icona: Icons.menu_book_outlined, n: _i(r['viste']), testo: 'Pagine viste'),
           _Numero(icona: Icons.auto_awesome_outlined, n: media.toStringAsFixed(1).replaceAll('.', ','), testo: 'Visitatori al giorno, in media'),
-          _Numero(icona: Icons.check_rounded, n: _i(r['entrati_oggi']), testo: 'Iscritti entrati oggi'),
+          _Numero(icona: Icons.check_rounded, n: _i(r['entrati_oggi']), testo: 'Iscritti attivi oggi'),
           _Numero(
             icona: Icons.schedule_rounded,
             n: _i(r['unici']) == 0 ? '0' : (_i(r['viste']) / _i(r['unici'])).toStringAsFixed(1).replaceAll('.', ','),
