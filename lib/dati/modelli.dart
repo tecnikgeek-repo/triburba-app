@@ -469,6 +469,14 @@ class Mappa {
       regioni = (j['regioni'] as List? ?? [])
           .map((z) => ZonaGrigia(z as Map<String, dynamic>))
           .where((z) => z.forma.isNotEmpty && z.box.length == 4)
+          .toList(),
+      contorni = (j['citta_contorni'] as List? ?? [])
+          .map((c) => (
+                nome: '${(c as Map)['nome']}',
+                forma: '${c['forma']}',
+                centro: (c['centro'] as List? ?? []).map((e) => (e as num).toDouble()).toList(),
+              ))
+          .where((c) => c.forma.isNotEmpty && c.centro.length == 2)
           .toList();
 
   final List<(String, List<QuartiereMappa>)> gruppi;
@@ -485,6 +493,9 @@ class Mappa {
 
   /// Zone ancora spente (in grigio sulla mappa) e sagome delle regioni sotto, come sul web.
   final List<ZonaGrigia> nebbia, regioni;
+
+  /// Città divise in quartieri (28/11/2026): contorno netto e nome sopra la città, come sul sito.
+  final List<({String nome, String forma, List<double> centro})> contorni;
 
   List<QuartiereMappa> get tutti => [for (final g in gruppi) ...g.$2];
 }

@@ -57,6 +57,7 @@ class _MappaDisegnoState extends State<MappaDisegno> {
   late List<(QuartiereMappa, Path)> _accesi;
   late List<(ZonaGrigia, Path)> _grigie;
   late List<Path> _regioni;
+  late List<(String, Path, Offset)> _citta;
   late Rect _inizio, _limite;
   late Rect _vista;
   _Scelta? _scelta;
@@ -107,6 +108,7 @@ class _MappaDisegnoState extends State<MappaDisegno> {
     ];
     _grigie = [for (final z in m.nebbia) (z, leggiForma(z.forma))];
     _regioni = [for (final r in m.regioni) leggiForma(r.forma)];
+    _citta = [for (final c in m.contorni) (c.nome, leggiForma(c.forma), Offset(c.centro[0], c.centro[1]))];
 
     // vista iniziale: il Napoletano (zone accese e spente), un po' ristretto come sul web
     final zone = _unisci([
@@ -260,6 +262,7 @@ class _MappaDisegnoState extends State<MappaDisegno> {
                         accesi: _accesi,
                         grigie: _grigie,
                         regioni: _regioni,
+                        citta: _citta,
                         matrice: _matrice(s),
                         casa: widget.mappa.casa,
                         scelta: _scelta,
@@ -389,6 +392,7 @@ class _Pittore extends CustomPainter {
     required this.accesi,
     required this.grigie,
     required this.regioni,
+    required this.citta,
     required this.matrice,
     required this.casa,
     required this.scelta,
@@ -397,6 +401,7 @@ class _Pittore extends CustomPainter {
   final List<(QuartiereMappa, Path)> accesi;
   final List<(ZonaGrigia, Path)> grigie;
   final List<Path> regioni;
+  final List<(String, Path, Offset)> citta;
   final Matrix4 matrice;
   final int? casa;
   final _Scelta? scelta;
@@ -464,9 +469,41 @@ class _Pittore extends CustomPainter {
         ..color = col);
       // niente nomi scritti sulla mappa (Pietro 28/11/2026): il nome compare toccando la zona, nell'etichetta
     }
+    // città divise in quartieri: contorno netto e nome sopra la città (gli unici nomi scritti, come sul sito)
+    for (final (_, path, _) in citta) {
+      canvas.drawPath(path.transform(t), Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = 1.6
+        ..color = tinta.scura ? const Color(0xD9F7F0E6) : const Color(0xCC231A15));
+    }
+    for (final (nome, _, centro) in citta) {
+      final c = MatrixUtils.transformPoint(matrice, centro);
+      const stile = TextStyle(fontFamily: fontTesto, fontSize: 12.5, fontWeight: FontWeight.w800);
+      final bordo = TextPainter(
+        text: TextSpan(
+          text: nome,
+          style: stile.copyWith(
+            foreground: Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 3.5
+              ..strokeJoin = StrokeJoin.round
+              ..color = (tinta.scura ? const Color(0xFF120D0B) : Colors.white).withValues(alpha: .85),
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: 160);
+      final testoC = TextPainter(
+        text: TextSpan(text: nome, style: stile.copyWith(color: tinta.scura ? Colors.white : testo)),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: 160);
+      final o = Offset(c.dx - testoC.width / 2, c.dy - testoC.height / 2);
+      bordo.paint(canvas, o);
+      testoC.paint(canvas, o);
+    }
   }
 
   @override
   bool shouldRepaint(covariant _Pittore old) =>
-      old.matrice != matrice || old.accesi != accesi || old.grigie != grigie || old.casa != casa || old.scelta != scelta || old.tema != tema;
+      old.matrice != matrice || old.accesi != accesi || old.grigie != grigie || old.casa != casa || old.scelta != scelta || old.tema != tema || old.citta != citta;
 }
