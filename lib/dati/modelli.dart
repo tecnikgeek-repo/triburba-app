@@ -393,15 +393,20 @@ class DatiIscrizione {
             (g) => (
               '${(g as Map)['nome']}',
               (g['quartieri'] as List).map((q) => ('${(q as Map)['id']}', '${q['nome']}', '${q['colore']}')).toList(),
-              g['napoli'] == true || '${g['nome']}'.startsWith('Napoli · '),
+              // città divisa in quartieri (28/11/2026: Napoli, Salerno, Caserta, Avellino, Benevento…); i server vecchi mandano solo «napoli»
+              g['citta_quartieri'] == true || g['napoli'] == true || '${g['nome']}'.startsWith('Napoli · '),
+              _s(g['citta']) ?? (g['napoli'] == true || '${g['nome']}'.startsWith('Napoli · ') ? 'Napoli' : ''),
             ),
           )
           .toList(),
       spenti = (j['spenti'] as List).map((c) => (_s((c as Map)['chiave']) ?? 'c${c['id']}', '${c['nome']}', _i(c['richieste']))).toList(),
       soglia = _i(j['soglia']);
 
-  /// (nome del gruppo, [(id, nome, colore)], è una municipalità di Napoli)
-  final List<(String, List<(String, String, String)>, bool)> gruppi;
+  /// (nome del gruppo, [(id, nome, colore)], è un gruppo di quartieri di una città, nome della città)
+  final List<(String, List<(String, String, String)>, bool, String)> gruppi;
+
+  /// Le città divise in quartieri, nell'ordine del server (Napoli per prima).
+  List<String> get cittaConQuartieri => {for (final g in gruppi) if (g.$3 && g.$4.isNotEmpty) g.$4}.toList();
 
   /// (chiave `c12` comune o `q34` quartiere di Napoli, nome, richieste)
   final List<(String, String, int)> spenti;
@@ -417,6 +422,7 @@ class QuartiereMappa {
       residenti = _i(j['residenti']),
       post = _i(j['post']),
       citta = _s(j['citta']) ?? '',
+      cittaQuartieri = j['citta_quartieri'] == true || (j['citta_quartieri'] == null && _s(j['citta']) == 'Napoli'),
       stemma = _s(j['stemma']),
       copertina = _s(j['copertina']),
       forma = _s(j['forma']),
@@ -425,6 +431,9 @@ class QuartiereMappa {
 
   final int id, residenti, post;
   final String nome, slug, colore, citta;
+
+  /// Quartiere di una città divisa in quartieri (non un comune o un'isola).
+  final bool cittaQuartieri;
   final String? stemma, copertina, forma;
   final List<double>? box, centro;
 }
@@ -486,7 +495,7 @@ class ZonaGrigia {
     : nome = _s(j['nome']) ?? '',
       forma = _s(j['forma']) ?? '',
       box = (j['box'] as List? ?? []).map((e) => (e as num).toDouble()).toList(),
-      napoli = j['tipo'] == 'napoli',
+      napoli = j['tipo'] == 'napoli' || j['tipo'] == 'quartiere', // quartiere di una città (grigio più chiaro dei comuni)
       dove = _s(j['dove']) ?? '';
 
   final String nome, forma, dove;

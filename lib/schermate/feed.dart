@@ -150,7 +150,7 @@ class SchermataFeedState extends State<SchermataFeed> with TickerProviderStateMi
                             testo: switch (s.$1) {
                               'bacheca' => 'Qui si mescolano i post delle bacheche personali e dei quartieri e comuni. Scrivi tu il primo.',
                               'seguiti' => 'Qui trovi i post delle persone che segui. Cerca i tuoi vicini e seguili.',
-                              'citta' => 'Qui arrivano i post che le tribù rilanciano a tutta Napoli col tam-tam.',
+                              'citta' => 'Qui arrivano i post che le tribù rilanciano a tutta la città col tam-tam.',
                               'area' => 'Qui arrivano i post rilanciati dalle persone di più comuni della tua provincia.',
                               'regione' => 'Qui arrivano i post rilanciati dalle persone di più province: tutta la Campania.',
                               _ => 'Ancora nessun post. Racconta qualcosa al tuo quartiere!',
