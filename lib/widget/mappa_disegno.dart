@@ -1,7 +1,7 @@
 // La mappa come sul web: sotto la sagoma della regione (senza confini interni), poi le zone ancora spente
 // in grigio (i quartieri di Napoli un po' più chiari dei comuni), sopra le zone accese in colore pieno con
 // bordo bianco e bagliore. Si apre sul Napoletano; il cursore verticale allontana fino alla regione intera,
-// il tasto sotto torna alla vista iniziale. Trascinamento e pizzico; al tocco un'etichetta col nome.
+// il tasto sotto torna alla vista iniziale. Trascinamento e pizzico; i nomi non sono scritti: al tocco un'etichetta col nome.
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -444,7 +444,7 @@ class _Pittore extends CustomPainter {
         ..strokeWidth = 1.4
         ..color = Colors.white);
     }
-    // punto bianco con anello e nome
+    // punto bianco con anello (il nome si legge toccando)
     for (final (q, path) in accesi) {
       final c = q.centro != null && q.centro!.length == 2
           ? MatrixUtils.transformPoint(matrice, Offset(q.centro![0], q.centro![1]))
@@ -462,27 +462,7 @@ class _Pittore extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..color = col);
-      const stile = TextStyle(fontFamily: fontTesto, fontSize: 13, fontWeight: FontWeight.w700);
-      final bordo = TextPainter(
-        text: TextSpan(
-          text: q.nome,
-          style: stile.copyWith(
-            foreground: Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 4
-              ..strokeJoin = StrokeJoin.round
-              ..color = (tinta.scura ? vernice : superficie).withValues(alpha: .85),
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout(maxWidth: 200);
-      final nome = TextPainter(
-        text: TextSpan(text: q.nome, style: stile.copyWith(color: tinta.scura ? Colors.white : testo)),
-        textDirection: TextDirection.ltr,
-      )..layout(maxWidth: 200);
-      final o = Offset(c.dx - nome.width / 2, c.dy - 12 - nome.height);
-      bordo.paint(canvas, o);
-      nome.paint(canvas, o);
+      // niente nomi scritti sulla mappa (Pietro 28/11/2026): il nome compare toccando la zona, nell'etichetta
     }
   }
 
