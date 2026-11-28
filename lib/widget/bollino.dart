@@ -65,7 +65,7 @@ class _IconaConBollinoState extends State<IconaConBollino> with SingleTickerProv
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [terracottaScura, terracotta, oro],
+                    colors: gradiente.colors,
                   ),
                   border: Border.all(color: widget.bordo, width: 2),
                   boxShadow: [BoxShadow(color: terracotta.withValues(alpha: .3), blurRadius: 6, offset: const Offset(0, 2))],
