@@ -507,11 +507,17 @@ class ZonaGrigia {
       forma = _s(j['forma']) ?? '',
       box = (j['box'] as List? ?? []).map((e) => (e as num).toDouble()).toList(),
       napoli = j['tipo'] == 'napoli' || j['tipo'] == 'quartiere', // quartiere di una città (grigio più chiaro dei comuni)
-      dove = _s(j['dove']) ?? '';
+      dove = _s(j['dove']) ?? '',
+      // si accende a poco a poco (28/11/2026): '' / 'fioco' / 'medio' col numero di richieste, nel colore della zona
+      luce = _s(j['luce']) ?? '',
+      richieste = _i(j['richieste']),
+      colore = _s(j['colore']);
 
-  final String nome, forma, dove;
+  final String nome, forma, dove, luce;
   final List<double> box;
   final bool napoli;
+  final int richieste;
+  final String? colore;
 }
 
 /// Un passo della carta «Primi passi»: si spunta da solo coi dati veri del sito.
