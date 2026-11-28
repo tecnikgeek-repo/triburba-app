@@ -103,9 +103,16 @@ Color get muto => _t.muto;
 Color get linea => _t.scura ? const Color(0x14FFFFFF) : const Color(0x1A0F172A);
 Color get linea2 => _t.scura ? const Color(0x29FFFFFF) : const Color(0x330F172A);
 
-LinearGradient get gradiente => LinearGradient(colors: [terracottaScura, terracotta, oro], stops: const [0, .45, 1]);
+// Nei temi col secondo colore lontano (blu/verde acqua con l'oro, ambra col verde) la sfumatura diventava marrone:
+// lì il gradiente finisce su una versione chiara del colore principale, come sul sito (--grad-coda).
+const _codaChiara = {'golfo', 'capri', 'mergellina', 'amalfi', 'vietri'};
+Color get _coda => _codaChiara.contains(_t.id) ? Color.lerp(terracotta, Colors.white, .35)! : oro;
+
+/// Il secondo colore dei gradienti: l'oro, o il colore principale schiarito nei temi dove l'oro stona.
+Color get codaGradiente => _coda;
+LinearGradient get gradiente => LinearGradient(colors: [terracottaScura, terracotta, _coda], stops: const [0, .45, 1]);
 LinearGradient get gradienteBottone =>
-    LinearGradient(colors: [terracottaScura, terracotta, Color.lerp(terracotta, oro, .45)!]);
+    LinearGradient(colors: [terracottaScura, terracotta, Color.lerp(terracotta, _coda, .45)!]);
 
 const fontTesto = 'Inter';
 const fontTitoli = 'Bricolage';

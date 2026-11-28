@@ -20,7 +20,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../dati/api.dart';
 import '../dati/stato.dart';
 import '../widget/aspetto_ai.dart';
-import '../tema.dart' show terracotta, terracottaScura;
+import '../tema.dart' show codaGradiente, terracotta, terracottaScura;
 
 /// Solo se il sito non risponde: di solito le domande suggerite arrivano dal sito, scelte a caso.
 const _suggerite = [
@@ -122,7 +122,7 @@ const _titoliFonti = [
 ];
 final _caso = math.Random();
 String _unaDi(List<String> v) => v[_caso.nextInt(v.length)];
-const _turchese = Color(0xFFF0B34A); // oro tufo (nell'originale: turchese)
+Color get _turchese => codaGradiente; // oro tufo, o il colore del tema schiarito (nell'originale: turchese)
 const _tenue = Color(0xFFC4B3A3);
 const _maxStoria = 10;
 
@@ -1195,7 +1195,7 @@ class _Avatar extends StatelessWidget {
       gradient: a.logoColore != null ? null : LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [_viola, Color(0xFFF0B34A)],
+        colors: [_viola, _turchese],
       ),
       boxShadow: [
         BoxShadow(color: _viola.withValues(alpha: .45), blurRadius: lato * .5, offset: Offset(0, lato * .15)),
@@ -2034,7 +2034,7 @@ class _BollaAiState extends State<BollaAi> with SingleTickerProviderStateMixin {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [_viola, Color(0xFFF0B34A)],
+              colors: [_viola, _turchese],
             ),
           ),
           padding: const EdgeInsets.all(12),
