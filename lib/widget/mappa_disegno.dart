@@ -27,6 +27,10 @@ Path leggiForma(String d) {
 }
 
 const _gesso = Color(0xFFF7F0E6);
+const _bruno = Color(0xFF3C281E); // nei temi chiari, come sul sito: rgba(60,40,30,…)
+
+/// Il colore delle zone spente e della regione: gesso sui temi scuri, bruno sui chiari.
+Color _nebbia(double scuro, double chiaro) => tinta.scura ? _gesso.withValues(alpha: scuro) : _bruno.withValues(alpha: chiaro);
 const _zMax = 14.0;
 
 class MappaDisegno extends StatefulWidget {
@@ -345,7 +349,7 @@ class _MappaDisegnoState extends State<MappaDisegno> {
             color: superficie.withValues(alpha: .96),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: acceso ? const Color(0xFF9ACD32).withValues(alpha: .55) : linea2),
-            boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 24, offset: Offset(0, 8))],
+            boxShadow: [BoxShadow(color: tinta.scura ? const Color(0x73000000) : const Color(0x2E3C281E), blurRadius: 24, offset: const Offset(0, 8))],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -369,7 +373,7 @@ class _MappaDisegnoState extends State<MappaDisegno> {
                   fontFamily: fontTesto,
                   fontSize: 12,
                   height: 1.3,
-                  color: acceso ? const Color(0xFFB5DD5A) : muto,
+                  color: acceso ? (tinta.scura ? const Color(0xFFB5DD5A) : const Color(0xFF4D7C0F)) : muto,
                 ),
               ),
             ],
@@ -396,6 +400,7 @@ class _Pittore extends CustomPainter {
   final Matrix4 matrice;
   final int? casa;
   final _Scelta? scelta;
+  final String tema = tinta.id; // cambiando tema la mappa si ridisegna
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -407,10 +412,10 @@ class _Pittore extends CustomPainter {
     // regione: sagoma senza confini interni
     for (final r in regioni) {
       final pp = r.transform(t);
-      canvas.drawPath(pp, Paint()..color = _gesso.withValues(alpha: .025));
+      canvas.drawPath(pp, Paint()..color = _nebbia(.025, .035));
       canvas.drawPath(pp, tratto
         ..strokeWidth = 1
-        ..color = _gesso.withValues(alpha: .2));
+        ..color = _nebbia(.2, .28));
     }
     // zone spente in grigio: Napoli più chiara dei comuni; quella toccata in oro
     for (final (z, path) in grigie) {
@@ -418,11 +423,11 @@ class _Pittore extends CustomPainter {
       final toccata = identical(scelta?.grigia, z);
       canvas.drawPath(
         pp,
-        Paint()..color = toccata ? oro.withValues(alpha: .22) : _gesso.withValues(alpha: z.napoli ? .09 : .045),
+        Paint()..color = toccata ? oro.withValues(alpha: .22) : (z.napoli ? _nebbia(.09, .11) : _nebbia(.045, .06)),
       );
       canvas.drawPath(pp, tratto
         ..strokeWidth = z.napoli ? .8 : .7
-        ..color = _gesso.withValues(alpha: z.napoli ? .28 : .16));
+        ..color = z.napoli ? _nebbia(.28, .32) : _nebbia(.16, .22));
     }
     // zone accese: colore pieno, bagliore, bordo bianco
     for (final (q, path) in accesi) {
@@ -466,13 +471,13 @@ class _Pittore extends CustomPainter {
               ..style = PaintingStyle.stroke
               ..strokeWidth = 4
               ..strokeJoin = StrokeJoin.round
-              ..color = vernice.withValues(alpha: .85),
+              ..color = (tinta.scura ? vernice : superficie).withValues(alpha: .85),
           ),
         ),
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: 200);
       final nome = TextPainter(
-        text: TextSpan(text: q.nome, style: stile.copyWith(color: Colors.white)),
+        text: TextSpan(text: q.nome, style: stile.copyWith(color: tinta.scura ? Colors.white : testo)),
         textDirection: TextDirection.ltr,
       )..layout(maxWidth: 200);
       final o = Offset(c.dx - nome.width / 2, c.dy - 12 - nome.height);
@@ -483,5 +488,5 @@ class _Pittore extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _Pittore old) =>
-      old.matrice != matrice || old.accesi != accesi || old.grigie != grigie || old.casa != casa || old.scelta != scelta;
+      old.matrice != matrice || old.accesi != accesi || old.grigie != grigie || old.casa != casa || old.scelta != scelta || old.tema != tema;
 }
