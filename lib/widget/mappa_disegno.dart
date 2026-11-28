@@ -219,10 +219,10 @@ class _MappaDisegnoState extends State<MappaDisegno> {
       child: Container(
         decoration: BoxDecoration(
           color: vernice2,
-          gradient: const RadialGradient(
+          gradient: RadialGradient(
             center: Alignment(0, -.1),
             radius: .9,
-            colors: [Color(0x14E0663A), Color(0x00E0663A)],
+            colors: [terracotta.withValues(alpha: .08), terracotta.withValues(alpha: 0)],
           ),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: linea),

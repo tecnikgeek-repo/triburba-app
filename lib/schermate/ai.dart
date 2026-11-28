@@ -20,6 +20,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../dati/api.dart';
 import '../dati/stato.dart';
 import '../widget/aspetto_ai.dart';
+import '../tema.dart' show terracotta, terracottaScura;
 
 /// Solo se il sito non risponde: di solito le domande suggerite arrivano dal sito, scelte a caso.
 const _suggerite = [
@@ -741,7 +742,7 @@ class _VistaTurno extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [_viola, _turchese]),
+                      gradient: LinearGradient(colors: [_viola, _turchese]),
                       borderRadius: const BorderRadius.only(
                         topLeft: Radius.circular(20),
                         topRight: Radius.circular(20),
@@ -1001,7 +1002,7 @@ class _Articolo extends StatelessWidget {
                       margin: const EdgeInsets.only(top: 10, right: 11, left: 2),
                       width: 7,
                       height: 7,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(colors: [_viola, _turchese]),
                       ),
@@ -1191,7 +1192,7 @@ class _Avatar extends StatelessWidget {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(lato * .3),
       color: a.logoColore,
-      gradient: a.logoColore != null ? null : const LinearGradient(
+      gradient: a.logoColore != null ? null : LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [_viola, Color(0xFFF0B34A)],
@@ -1236,7 +1237,7 @@ class _LogoGalleggiaState extends State<_LogoGalleggia> with SingleTickerProvide
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(30),
               gradient: SweepGradient(
-                colors: const [_viola, _turchese, Color(0xFF1AA39A), _viola],
+                colors: [_viola, _turchese, Color(0xFF1AA39A), _viola],
                 transform: GradientRotation(_c.value * 2 * math.pi),
               ),
               boxShadow: [BoxShadow(color: _viola.withValues(alpha: .55), blurRadius: 40, spreadRadius: 2)],
@@ -1424,7 +1425,7 @@ class _BarraVoce extends StatelessWidget {
                     height: 4 + 24 * a,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(2),
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         begin: Alignment.bottomCenter,
                         end: Alignment.topCenter,
                         colors: [_viola, _turchese],
@@ -1547,7 +1548,7 @@ class _TastoInvia extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: attivo
-              ? LinearGradient(colors: rosso ? const [Color(0xFFEF4444), Color(0xFF1AA39A)] : const [_viola, _turchese])
+              ? LinearGradient(colors: rosso ? const [Color(0xFFEF4444), Color(0xFF1AA39A)] : [_viola, _turchese])
               : null,
           color: attivo ? null : Colors.white.withValues(alpha: .1),
           boxShadow: attivo
@@ -1585,7 +1586,7 @@ class _Pillola extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: pieno ? 18 : 14, vertical: pieno ? 11 : 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        gradient: pieno ? const LinearGradient(colors: [_viola, _indaco]) : null,
+        gradient: pieno ? LinearGradient(colors: [_viola, _indaco]) : null,
         border: pieno ? null : Border.all(color: Colors.white.withValues(alpha: .14)),
       ),
       child: Row(
@@ -1618,7 +1619,7 @@ class _VoceFoglio extends StatelessWidget {
       height: 40,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        gradient: const LinearGradient(colors: [_viola, _turchese]),
+        gradient: LinearGradient(colors: [_viola, _turchese]),
       ),
       child: Icon(icona, color: Colors.white, size: 21),
     ),
@@ -1631,8 +1632,8 @@ class _VoceFoglio extends StatelessWidget {
 
 // ───────────────────────── pezzi comuni (nell'app del sito stanno nel tema) ─────────────────────────
 
-const _viola = Color(0xFFE0663A); // terracotta (nell'originale: viola)
-const _indaco = Color(0xFFC9472A);
+Color get _viola => terracotta; // colore principale del tema in uso (nell'originale: viola)
+Color get _indaco => terracottaScura;
 const _notte = Color(0xFF120D0B); // nero vernice
 const _notte2 = Color(0xFF2A1912);
 
@@ -2020,7 +2021,7 @@ class _BollaAiState extends State<BollaAi> with SingleTickerProviderStateMixin {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: SweepGradient(
-              colors: const [_viola, _turchese, Color(0xFF1AA39A), _viola],
+              colors: [_viola, _turchese, Color(0xFF1AA39A), _viola],
               transform: GradientRotation(_c.value * 2 * math.pi),
             ),
             boxShadow: [BoxShadow(color: _viola.withValues(alpha: .55), blurRadius: 22, offset: const Offset(0, 8))],
@@ -2028,7 +2029,7 @@ class _BollaAiState extends State<BollaAi> with SingleTickerProviderStateMixin {
           child: figlio,
         ),
         child: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
               begin: Alignment.topLeft,

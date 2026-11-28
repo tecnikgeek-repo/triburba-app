@@ -273,7 +273,7 @@ class _CartaFestaState extends State<_CartaFesta> with TickerProviderStateMixin 
           colors: [Color(0xFF5A3A1C), Color(0xFF2A1C16), Color(0xFF3A1A22)],
           stops: [0, .55, 1],
         ),
-        boxShadow: const [BoxShadow(color: Color(0x66E0663A), blurRadius: 40, offset: Offset(0, 18), spreadRadius: -24)],
+        boxShadow: [BoxShadow(color: terracotta.withValues(alpha: .4), blurRadius: 40, offset: const Offset(0, 18), spreadRadius: -24)],
       ),
       child: CustomPaint(
         foregroundPainter: _Coriandoli(_coriandoli, _seme),
@@ -299,7 +299,7 @@ class _CartaFestaState extends State<_CartaFesta> with TickerProviderStateMixin 
                     gradient: LinearGradient(colors: [terracottaScura, terracotta, Color(0xFFE98C3A)]),
                     boxShadow: [
                       BoxShadow(color: Color(0x24F0B445), spreadRadius: 8),
-                      BoxShadow(color: Color(0x99E0663A), blurRadius: 30, offset: Offset(0, 14), spreadRadius: -10),
+                      BoxShadow(color: terracotta.withValues(alpha: .6), blurRadius: 30, offset: const Offset(0, 14), spreadRadius: -10),
                     ],
                   ),
                   child: const Icon(Icons.cake_rounded, size: 38, color: bianco),

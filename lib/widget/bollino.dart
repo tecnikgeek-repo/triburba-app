@@ -68,7 +68,7 @@ class _IconaConBollinoState extends State<IconaConBollino> with SingleTickerProv
                     colors: [terracottaScura, terracotta, oro],
                   ),
                   border: Border.all(color: widget.bordo, width: 2),
-                  boxShadow: const [BoxShadow(color: Color(0x4DE0663A), blurRadius: 6, offset: Offset(0, 2))],
+                  boxShadow: [BoxShadow(color: terracotta.withValues(alpha: .3), blurRadius: 6, offset: const Offset(0, 2))],
                 ),
                 child: Text(
                   t,
