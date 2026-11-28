@@ -191,7 +191,7 @@ class _MappaDisegnoState extends State<MappaDisegno> {
         setState(
           () => _scelta = _Scelta(
             nome: z.nome,
-            riga: '${z.dove.isEmpty ? (z.napoli ? 'Quartiere' : 'Comune') : z.dove} · ancora spento, si accende con le richieste dei vicini',
+            riga: '${z.dove.isEmpty ? (z.napoli ? 'Quartiere' : 'Comune') : z.dove} · ${z.richieste > 0 ? '${z.luce == 'medio' ? 'si sta accendendo' : 'si accende piano'}: ${z.richieste} ${z.richieste == 1 ? 'richiesta' : 'richieste'} su ${widget.mappa.sogliaApertura}' : 'ancora spento, si accende con le richieste dei vicini'}',
             punto: _aMappa(p, s),
             grigia: z,
           ),
@@ -426,6 +426,21 @@ class _Pittore extends CustomPainter {
     for (final (z, path) in grigie) {
       final pp = path.transform(t);
       final toccata = identical(scelta?.grigia, z);
+      // zona che si sta accendendo: fioca con le prime richieste, media quasi alla soglia (nel suo colore)
+      if (z.luce == 'fioco' || z.luce == 'medio') {
+        final col = colore(z.colore);
+        final medio = z.luce == 'medio';
+        if (medio) {
+          canvas.drawPath(pp, Paint()
+            ..color = col.withValues(alpha: .45)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
+        }
+        canvas.drawPath(pp, Paint()..color = col.withValues(alpha: toccata ? (medio ? .65 : .4) : (medio ? .5 : .24)));
+        canvas.drawPath(pp, tratto
+          ..strokeWidth = 1
+          ..color = col.withValues(alpha: medio ? .85 : .55));
+        continue;
+      }
       canvas.drawPath(
         pp,
         Paint()..color = toccata ? oro.withValues(alpha: .22) : (z.napoli ? _nebbia(.09, .11) : _nebbia(.045, .06)),
