@@ -470,7 +470,7 @@ class _SchermataChatState extends State<SchermataChat> with WidgetsBindingObserv
       ),
     );
     if (da == null) return;
-    final x = await ImagePicker().pickImage(source: da, maxWidth: 2000, maxHeight: 2000, imageQuality: 85);
+    final x = await ImagePicker().pickImage(source: da, maxWidth: 2400, maxHeight: 2400, imageQuality: 90);
     if (x != null && mounted) setState(() => _foto = File(x.path));
   }
 
