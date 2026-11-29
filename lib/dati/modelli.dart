@@ -159,6 +159,7 @@ class Post {
       candidatura = j['candidatura'] is Map ? j['candidatura'] as Map<String, dynamic> : null,
       attivita = j['attivita'] is Map ? Attivita(j['attivita'] as Map<String, dynamic>) : null,
       sondaggio = j['sondaggio'] is Map ? Sondaggio(j['sondaggio'] as Map<String, dynamic>) : null,
+      appuntamento = j['appuntamento'] is Map ? Appuntamento(j['appuntamento'] as Map<String, dynamic>) : null,
       nascosto = _s(j['nascosto']),
       segnalato = j['segnalato'] == true,
       puoModificare = (j['puo'] as Map?)?['modifica'] == true,
@@ -196,6 +197,26 @@ class Post {
   /// Attività o sondaggio: cambiano dopo «Ci sarò» o un voto (si rilegge il post).
   Attivita? attivita;
   Sondaggio? sondaggio;
+
+  /// Appuntamento di triburba-ai (notizie del territorio): cambia dopo «Ci sono».
+  Appuntamento? appuntamento;
+}
+
+/// Un appuntamento pubblicato da triburba-ai: chi ci sarà e il bottone «Ci sono» (promemoria il giorno prima).
+class Appuntamento {
+  Appuntamento(Map<String, dynamic> j)
+    : quando = _s(j['quando_testo']) ?? '',
+      luogo = _s(j['luogo']),
+      n = _i(j['n']),
+      ciSono = j['ci_sono'] == true,
+      aperta = j['aperta'] == true,
+      facce = (j['facce'] as List? ?? []).map((f) => Faccia(f as Map<String, dynamic>)).toList();
+
+  final String quando;
+  final String? luogo;
+  final int n;
+  final bool ciSono, aperta;
+  final List<Faccia> facce;
 }
 
 /// Un'attività: parte solo se entro la data limite confermano almeno [minimo] persone.
