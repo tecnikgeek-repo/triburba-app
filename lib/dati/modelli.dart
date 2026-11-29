@@ -457,6 +457,7 @@ class Mappa {
               nome: '${c['nome']}',
               richieste: _i(c['richieste']),
               mia: c['mia'] == true,
+              tua: c['tua'] == true, // scelta all'iscrizione: non si ritira
             ),
           )
           .toList(),
@@ -488,7 +489,7 @@ class Mappa {
   final int giorniCambio, sogliaApertura;
 
   /// Comuni e quartieri di Napoli ancora spenti, da chiedere (chiave `c12` o `q34`).
-  final List<({String chiave, String nome, int richieste, bool mia})> spenti;
+  final List<({String chiave, String nome, int richieste, bool mia, bool tua})> spenti;
   final String crediti;
 
   /// Zone ancora spente (in grigio sulla mappa) e sagome delle regioni sotto, come sul web.

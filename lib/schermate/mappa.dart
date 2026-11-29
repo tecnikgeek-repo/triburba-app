@@ -197,8 +197,9 @@ class _SchermataMappaState extends State<SchermataMappa> {
                 child: LinearProgressIndicator(value: (c.richieste / m.sogliaApertura).clamp(0, 1), minHeight: 5, color: oro),
               ),
               trailing: TextButton(
-                onPressed: () => _chiedi(c.chiave),
-                child: Text(c.mia ? 'Ritira ${c.richieste}/${m.sogliaApertura}' : 'Chiedi ${c.richieste}/${m.sogliaApertura}'),
+                // la zona scelta all'iscrizione resta chiesta: niente «Ritira»
+                onPressed: c.tua ? null : () => _chiedi(c.chiave),
+                child: Text(c.tua ? 'La tua zona ${c.richieste}/${m.sogliaApertura}' : (c.mia ? 'Ritira ${c.richieste}/${m.sogliaApertura}' : 'Chiedi ${c.richieste}/${m.sogliaApertura}')),
               ),
             ),
         ],
