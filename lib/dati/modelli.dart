@@ -155,6 +155,7 @@ class Post {
       mieiTamtam = (j['miei_tamtam'] as List? ?? []).map((e) => '$e').toList(),
       soglia = _i(j['soglia']),
       tappe = Tappa.elenco(j['tappe']),
+      senzaTamtam = j['senza_tamtam'] == true,
       link = j['link'] is Map ? AnteprimaLink(j['link'] as Map<String, dynamic>) : null,
       candidatura = j['candidatura'] is Map ? j['candidatura'] as Map<String, dynamic> : null,
       attivita = j['attivita'] is Map ? Attivita(j['attivita'] as Map<String, dynamic>) : null,
@@ -174,6 +175,9 @@ class Post {
   final Faccia autore;
   final QuartiereBreve? quartiere;
   final bool daComune, sfocata, area, tutti, puoModificare, puoEliminare, puoTamtam;
+
+  /// Post degli account triburba e triburba-ai: niente bottone Tam-tam.
+  final bool senzaTamtam;
   bool citta;
   final String? immagine, nascosto;
   final Reazioni reazioni;
