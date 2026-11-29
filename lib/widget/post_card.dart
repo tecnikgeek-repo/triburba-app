@@ -692,8 +692,8 @@ class _PostCardState extends State<PostCard> {
             testo: p.commenti == 0 ? 'Commenta' : (p.commenti == 1 ? 'Commento' : 'Commenti'),
             onTap: _apriCommenti,
           ),
-          // niente tam-tam per i post della bacheca personale e per i cambi di foto: restano sul profilo
-          if (!const ['bacheca', 'foto_profilo', 'copertina'].contains(p.tipo))
+          // niente tam-tam per i post della bacheca personale, i cambi di foto e le notizie di triburba-ai (restano nella zona)
+          if (!p.senzaTamtam && !const ['bacheca', 'foto_profilo', 'copertina', 'evento'].contains(p.tipo))
           _azione(
             icona: IconaTk('tamtam', lato: 24, colore: p.mioRilancio ? oro : testo2),
             testo: 'Tam-tam',
