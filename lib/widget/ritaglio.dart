@@ -177,7 +177,7 @@ class _SchermataRitaglioState extends State<SchermataRitaglio> {
   Future<void> _salva() async {
     setState(() => _salvo = true);
     try {
-      const w = 1800.0, h = w / proporzioneCopertina;
+      const w = 2400.0, h = w / proporzioneCopertina; // copertina nitida anche sugli schermi ad alta densità
       final s = _scala;
       final src = Rect.fromLTWH(-_pos.dx / s, -_pos.dy / s, _cornice.width / s, _cornice.height / s);
       final rec = ui.PictureRecorder();

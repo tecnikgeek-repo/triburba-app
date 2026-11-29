@@ -177,9 +177,10 @@ class _SchermataModificaProfiloState extends State<SchermataModificaProfilo> {
     if (copertina) return _cambiaCopertina();
     final x = await ImagePicker().pickImage(
       source: ImageSource.gallery,
-      maxWidth: copertina ? 2000 : 900,
-      maxHeight: copertina ? 2000 : 900,
-      imageQuality: 88,
+      // misure alte per gli schermi nitidi (29/11/2026): il server poi salva 800×800 e 2400 di larghezza
+      maxWidth: copertina ? 2600 : 1600,
+      maxHeight: copertina ? 2600 : 1600,
+      imageQuality: 92,
     );
     if (x == null) return;
     setState(() => _foto = true);

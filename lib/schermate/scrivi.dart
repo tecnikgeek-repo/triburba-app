@@ -144,7 +144,7 @@ class _SchermataScriviState extends State<SchermataScrivi> {
   }
 
   Future<void> _scegliFoto(ImageSource da) async {
-    final x = await ImagePicker().pickImage(source: da, maxWidth: 2000, maxHeight: 2000, imageQuality: 88);
+    final x = await ImagePicker().pickImage(source: da, maxWidth: 2400, maxHeight: 2400, imageQuality: 90);
     if (x != null) setState(() => _foto = File(x.path));
   }
 
