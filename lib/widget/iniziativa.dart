@@ -36,6 +36,7 @@ class _BloccoIniziativaState extends State<BloccoIniziativa> {
       final nuovo = await stato.api.leggiPost(p.id);
       p.attivita = nuovo.attivita;
       p.sondaggio = nuovo.sondaggio;
+      p.appuntamento = nuovo.appuntamento;
       _scelte.clear();
       widget.onCambiato();
       if (mounted && msg.isNotEmpty) messaggio(context, msg);
@@ -62,7 +63,121 @@ class _BloccoIniziativaState extends State<BloccoIniziativa> {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: terracotta.withValues(alpha: .3)),
       ),
-      child: a != null ? _attivita(a) : (s != null ? _sondaggio(s) : const SizedBox.shrink()),
+      child: p.appuntamento != null
+          ? _appuntamento(p.appuntamento!)
+          : (a != null ? _attivita(a) : (s != null ? _sondaggio(s) : const SizedBox.shrink())),
+    );
+  }
+
+  // ── Appuntamento di triburba-ai: «Ci sono» e promemoria il giorno prima ──
+
+  Widget _appuntamento(Appuntamento a) {
+    return Opacity(
+      opacity: a.aperta ? 1 : .8,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _icona(Icons.event_available_outlined),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _etichetta(a.aperta ? 'Appuntamento' : 'Appuntamento passato'),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Icon(Icons.schedule_rounded, size: 16, color: testo2),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(_maiuscola(a.quando), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                        ),
+                      ],
+                    ),
+                    if (a.luogo != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Row(
+                          children: [
+                            Icon(Icons.place_outlined, size: 15, color: muto),
+                            const SizedBox(width: 5),
+                            Flexible(child: Text(a.luogo!, style: TextStyle(color: testo2, fontSize: 13))),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          a.n > 0
+              ? Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${a.n}',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: testo),
+                      ),
+                      TextSpan(text: a.n == 1 ? ' vicino ci sarà' : ' vicini ci saranno'),
+                    ],
+                  ),
+                  style: TextStyle(color: testo2, fontSize: 14),
+                )
+              : Text('Sii il primo a dire che ci sei', style: TextStyle(color: testo2, fontSize: 14)),
+          if (a.facce.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 32,
+              child: Row(
+                children: [
+                  for (var i = 0; i < a.facce.length; i++)
+                    Align(
+                      widthFactor: i == a.facce.length - 1 ? 1 : .8,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: superficie, width: 2),
+                        ),
+                        child: FotoProfilo(faccia: a.facce[i], lato: 28),
+                      ),
+                    ),
+                  if (a.n > a.facce.length)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Text('+${a.n - a.facce.length}', style: TextStyle(color: testo2, fontWeight: FontWeight.w700)),
+                    ),
+                ],
+              ),
+            ),
+          ],
+          if (a.aperta) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: a.ciSono
+                  ? OutlinedButton.icon(
+                      onPressed: _occupato ? null : () => _esegui(() => stato.api.ciSono(p.id)),
+                      icon: const Icon(Icons.check_rounded, size: 18),
+                      label: const Text('Ci sei · tocca per ritirarti'),
+                    )
+                  : BottoneCaldo(
+                      testo: 'Ci sono',
+                      icona: Icons.event_available_outlined,
+                      occupato: _occupato,
+                      onPressed: () => _esegui(() => stato.api.ciSono(p.id)),
+                    ),
+            ),
+            if (a.ciSono) ...[
+              const SizedBox(height: 8),
+              Text('Il giorno prima ti arriva un promemoria.', style: TextStyle(color: muto, fontSize: 12.5)),
+            ],
+          ],
+        ],
+      ),
     );
   }
 

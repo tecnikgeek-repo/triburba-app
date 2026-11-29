@@ -264,7 +264,7 @@ class _PostCardState extends State<PostCard> {
                     : null,
               ),
             ),
-          if (p.attivita != null || p.sondaggio != null) BloccoIniziativa(post: p, onCambiato: () => setState(() {})),
+          if (p.attivita != null || p.sondaggio != null || p.appuntamento != null) BloccoIniziativa(post: p, onCambiato: () => setState(() {})),
           if (p.immagine != null) _foto(),
           if (p.link != null && p.immagine == null) _anteprimaLink(p.link!),
           if (p.tappe.isNotEmpty) TappeTamtam(tappe: p.tappe, colore: qCol),

@@ -236,6 +236,9 @@ class Api {
   /// Ci sarò / mi ritiro da un'attività. Ritorna il messaggio.
   Future<String> partecipa(int postId) async => ((await post('/api/attivita/partecipa', {'post_id': postId}))['msg'] ?? '').toString();
 
+  /// «Ci sono» / mi ritiro sotto un appuntamento di triburba-ai. Ritorna il messaggio.
+  Future<String> ciSono(int postId) async => ((await post('/api/appuntamento/ci-sono', {'post_id': postId}))['msg'] ?? '').toString();
+
   /// Voto (nessuna risposta = toglie il voto). Ritorna il messaggio.
   Future<String> vota(int postId, List<int> opzioni) async =>
       ((await post('/api/sondaggio/vota', {'post_id': postId, 'opzioni': opzioni}))['msg'] ?? '').toString();
