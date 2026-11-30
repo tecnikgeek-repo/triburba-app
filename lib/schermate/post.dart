@@ -145,7 +145,8 @@ class _SchermataPostState extends State<SchermataPost> {
     }
   }
 
-  /// «⋯» su un commento degli altri: Nascondi · Segnala · Blocca (come Facebook)
+  /// «⋯» in alto a destra nel fumetto: sul mio commento Modifica · Elimina;
+  /// su quelli degli altri Nascondi · Segnala · Blocca (come Facebook), più Elimina per moderatori e staff.
   Future<void> _menuCommento(Commento c) async {
     final scelta = await showModalBottomSheet<String>(
       context: context,
@@ -153,6 +154,22 @@ class _SchermataPostState extends State<SchermataPost> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (c.mio)
+              ListTile(
+                leading: const Icon(Icons.edit_outlined),
+                title: const Text('Modifica'),
+                onTap: () => Navigator.pop(s, 'modifica'),
+              ),
+            if (c.puoEliminare)
+              ListTile(
+                leading: const Icon(Icons.delete_outline_rounded, color: pompeiano),
+                title: const Text(
+                  'Elimina',
+                  style: TextStyle(color: pompeiano, fontWeight: FontWeight.w600),
+                ),
+                onTap: () => Navigator.pop(s, 'elimina'),
+              ),
+            if (!c.mio) ...[
             ListTile(
               leading: const Icon(Icons.visibility_off_outlined),
               title: const Text('Nascondi commento'),
@@ -175,12 +192,15 @@ class _SchermataPostState extends State<SchermataPost> {
               ),
               onTap: () => Navigator.pop(s, 'blocca'),
             ),
+            ],
             const SizedBox(height: 8),
           ],
         ),
       ),
     );
     if (scelta == null || !mounted) return;
+    if (scelta == 'modifica') return _modifica(c);
+    if (scelta == 'elimina') return _elimina(c);
     try {
       if (scelta == 'blocca') {
         if (await bloccaPersona(context, c.username, c.nome) && mounted) _carica();
@@ -328,24 +348,44 @@ class _SchermataPostState extends State<SchermataPost> {
                     children: [
                       Row(
                         children: [
-                          Flexible(
-                            child: Text(
-                              c.nome,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    c.nome,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                StemmaMini(stemma: c.stemma, altezza: 14),
+                                if (c.autoreDelPost) ...[
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    'AUTORE',
+                                    style: TextStyle(color: terracotta, fontSize: 9.5, fontWeight: FontWeight.w800, letterSpacing: .4),
+                                  ),
+                                ],
+                                if (c.bot) ...[const SizedBox(width: 5), const PillaProva()],
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          StemmaMini(stemma: c.stemma, altezza: 14),
-                          if (c.autoreDelPost) ...[
-                            const SizedBox(width: 6),
-                            Text(
-                              'AUTORE',
-                              style: TextStyle(color: terracotta, fontSize: 9.5, fontWeight: FontWeight.w800, letterSpacing: .4),
+                          // «⋯» in alto a destra: Modifica/Elimina sui miei, Nascondi/Segnala/Blocca sugli altri
+                          InkResponse(
+                            onTap: () => _menuCommento(c),
+                            radius: 20,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 10),
+                              child: Icon(
+                                Icons.more_horiz_rounded,
+                                size: 20,
+                                color: muto,
+                                semanticLabel: c.mio ? 'Modifica o elimina' : 'Nascondi o segnala',
+                              ),
                             ),
-                          ],
-                          if (c.bot) ...[const SizedBox(width: 5), const PillaProva()],
+                          ),
                         ],
                       ),
                       const SizedBox(height: 2),
@@ -392,8 +432,6 @@ class _SchermataPostState extends State<SchermataPost> {
                         });
                         _fuoco.requestFocus();
                       }),
-                    if (c.mio) _azioncina('Modifica', () => _modifica(c)),
-                    if (c.puoEliminare) _azioncina('Elimina', () => _elimina(c)),
                     if (c.mio && c.nascosto)
                       const Padding(
                         padding: EdgeInsets.only(left: 10),
@@ -415,15 +453,6 @@ class _SchermataPostState extends State<SchermataPost> {
                             const SizedBox(width: 3),
                             Text('${c.likes}', style: TextStyle(color: muto, fontSize: 12)),
                           ],
-                        ),
-                      ),
-                    if (!c.mio)
-                      InkResponse(
-                        onTap: () => _menuCommento(c),
-                        radius: 20,
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(10, 2, 2, 2),
-                          child: Icon(Icons.more_horiz_rounded, size: 20, color: muto, semanticLabel: 'Nascondi o segnala'),
                         ),
                       ),
                   ],
