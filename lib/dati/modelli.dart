@@ -305,12 +305,21 @@ class Commento {
       mio = j['mio'] == true,
       puoEliminare = j['elimina'] == true,
       nascosto = j['nascosto'] == true,
+      modificato = j['modificato'] == true,
       bot = j['bot'] == true,
       stemma = j['stemma'] is Map ? Stemma(j['stemma'] as Map<String, dynamic>) : null;
 
+  /// Dopo «Modifica»: il testo nuovo che ha salvato il server.
+  void aggiorna(Map<String, dynamic> j) {
+    testo = _conMenzioni(j['menzioni'], _s(j['content']) ?? testo);
+    modificato = true;
+  }
+
   final int id;
   final int? padre;
-  final String testo, username, nome;
+  String testo;
+  bool modificato;
+  final String username, nome;
   final DateTime? creato;
   final String? avatar;
   int likes;
