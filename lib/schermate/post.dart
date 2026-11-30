@@ -38,6 +38,9 @@ class _SchermataPostState extends State<SchermataPost> {
   final _campo = TextEditingController();
   final _fuoco = FocusNode();
   Commento? _rispostaA;
+
+  /// Il mio commento che sto correggendo: la casella in basso salva il testo nuovo invece di pubblicarne uno.
+  Commento? _inModifica;
   bool _invio = false;
   final _inizioCommenti = GlobalKey();
   bool _scesoAiCommenti = false;
@@ -92,8 +95,25 @@ class _SchermataPostState extends State<SchermataPost> {
   Future<void> _invia() async {
     final t = _campo.text.trim();
     if (t.isEmpty || _invio) return;
+    final daModificare = _inModifica;
+    if (daModificare != null && t == daModificare.testo.trim()) {
+      _annullaModifica();
+      return;
+    }
     setState(() => _invio = true);
     try {
+      if (daModificare != null) {
+        final j = await stato.api.modificaCommento(daModificare.id, t);
+        if (!mounted) return;
+        setState(() {
+          daModificare.aggiorna(j);
+          _inModifica = null;
+          _campo.clear();
+        });
+        FocusScope.of(context).unfocus();
+        messaggio(context, 'Commento modificato');
+        return;
+      }
       final c = await stato.api.commenta(widget.id, t, rispostaA: _rispostaA?.id);
       if (!mounted) return;
       setState(() {
@@ -191,12 +211,35 @@ class _SchermataPostState extends State<SchermataPost> {
     }
   }
 
+  /// «Modifica» sul mio commento: il testo torna nella casella in basso, pronto da correggere.
+  void _modifica(Commento c) {
+    setState(() {
+      _inModifica = c;
+      _rispostaA = null;
+      _campo.text = c.testo;
+      _campo.selection = TextSelection.collapsed(offset: _campo.text.length);
+    });
+    _fuoco.requestFocus();
+  }
+
+  void _annullaModifica() {
+    setState(() {
+      _inModifica = null;
+      _campo.clear();
+    });
+    FocusScope.of(context).unfocus();
+  }
+
   Future<void> _elimina(Commento c) async {
     if (!await conferma(context, 'Eliminare il commento?', 'Spariscono anche le risposte.')) return;
     try {
       await stato.api.eliminaCommento(c.id);
       if (!mounted) return;
       setState(() {
+        if (_inModifica != null && (_inModifica!.id == c.id || _inModifica!.padre == c.id)) {
+          _inModifica = null;
+          _campo.clear();
+        }
         final tolti = _commenti!.where((x) => x.id == c.id || x.padre == c.id).length;
         _commenti!.removeWhere((x) => x.id == c.id || x.padre == c.id);
         _post?.commenti -= tolti;
@@ -314,8 +357,22 @@ class _SchermataPostState extends State<SchermataPost> {
               Padding(
                 padding: const EdgeInsets.only(left: 6, top: 3),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // le azioni vanno a capo se non ci stanno (telefoni stretti, caratteri grandi)
+                    Expanded(
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
                     Text(_quando(c.creato), style: TextStyle(color: muto, fontSize: 12)),
+                    if (c.modificato)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 5),
+                        child: Text(
+                          'modificato',
+                          style: TextStyle(color: muto, fontSize: 12, fontStyle: FontStyle.italic),
+                        ),
+                      ),
                     _azioncina(
                       c.mia == null ? 'Mi piace' : nomiReazioni[c.mia]!,
                       () => _reagisci(c, c.mia ?? reazioneRapida),
@@ -328,9 +385,14 @@ class _SchermataPostState extends State<SchermataPost> {
                     ),
                     if (_puoCommentare)
                       _azioncina('Rispondi', () {
-                        setState(() => _rispostaA = c);
+                        setState(() {
+                          if (_inModifica != null) _campo.clear();
+                          _inModifica = null;
+                          _rispostaA = c;
+                        });
                         _fuoco.requestFocus();
                       }),
+                    if (c.mio) _azioncina('Modifica', () => _modifica(c)),
                     if (c.puoEliminare) _azioncina('Elimina', () => _elimina(c)),
                     if (c.mio && c.nascosto)
                       const Padding(
@@ -340,12 +402,21 @@ class _SchermataPostState extends State<SchermataPost> {
                           style: TextStyle(color: pompeiano, fontSize: 12, fontWeight: FontWeight.w700),
                         ),
                       ),
-                    const Spacer(),
-                    if (c.likes > 0) ...[
-                      PilaEmoji(c.top.isEmpty && c.mia != null ? [c.mia!] : c.top, lato: 15),
-                      const SizedBox(width: 3),
-                      Text('${c.likes}', style: TextStyle(color: muto, fontSize: 12)),
-                    ],
+                        ],
+                      ),
+                    ),
+                    if (c.likes > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            PilaEmoji(c.top.isEmpty && c.mia != null ? [c.mia!] : c.top, lato: 15),
+                            const SizedBox(width: 3),
+                            Text('${c.likes}', style: TextStyle(color: muto, fontSize: 12)),
+                          ],
+                        ),
+                      ),
                     if (!c.mio)
                       InkResponse(
                         onTap: () => _menuCommento(c),
@@ -414,20 +485,25 @@ class _SchermataPostState extends State<SchermataPost> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (_rispostaA != null)
+            if (_rispostaA != null || _inModifica != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 6, 6, 0),
                 child: Row(
                   children: [
+                    if (_inModifica != null) ...[
+                      Icon(Icons.edit_outlined, size: 16, color: terracotta),
+                      const SizedBox(width: 6),
+                    ],
                     Expanded(
                       child: Text(
-                        'Rispondi a ${_rispostaA!.nome}',
+                        _inModifica != null ? 'Modifica il commento' : 'Rispondi a ${_rispostaA!.nome}',
                         style: TextStyle(color: testo2, fontSize: 12.5, fontWeight: FontWeight.w600),
                       ),
                     ),
                     IconButton(
                       visualDensity: VisualDensity.compact,
-                      onPressed: () => setState(() => _rispostaA = null),
+                      tooltip: 'Annulla',
+                      onPressed: _inModifica != null ? _annullaModifica : () => setState(() => _rispostaA = null),
                       icon: Icon(Icons.close, size: 18, color: muto),
                     ),
                   ],

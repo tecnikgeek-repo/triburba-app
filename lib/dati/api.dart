@@ -259,6 +259,9 @@ class Api {
   Future<Map<String, dynamic>> reagisciCommento(int id, String reazione) =>
       post('/api/comment/like', {'comment_id': id, 'reazione': reazione});
 
+  Future<Map<String, dynamic>> modificaCommento(int id, String testo) =>
+      post('/api/comment/edit', {'comment_id': id, 'content': testo});
+
   Future<void> eliminaCommento(int id) => post('/api/comment/delete', {'comment_id': id});
 
   Future<List<Map<String, dynamic>>> chiHaReagito(int postId) async =>
