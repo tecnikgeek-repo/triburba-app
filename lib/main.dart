@@ -72,6 +72,8 @@ class AppTriburba extends StatelessWidget {
     key: ValueKey('tema-$id'),
     title: 'triburba',
     debugShowCheckedModeBanner: false,
+    // iPad: a tutto schermo, in orizzontale il contenuto resta in una colonna centrale
+    builder: (_, figlio) => ColonnaTablet(child: figlio),
     navigatorKey: chiaveNavigazione,
     theme: temaTriburba(),
     darkTheme: temaTriburba(),
