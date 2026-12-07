@@ -163,7 +163,7 @@ void main() {
       const SchermataHome(),
       '09-notifiche',
       prima: () async {
-        await t.tap(find.text('Notifiche').last);
+        await t.tap(find.byIcon(Icons.notifications_none_rounded).last);
         for (var i = 0; i < 3; i++) {
           await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
           await t.pump(const Duration(milliseconds: 300));
@@ -210,7 +210,7 @@ void main() {
       const SchermataHome(),
       '10-profilo',
       prima: () async {
-        await t.tap(find.text('Profilo').last);
+        await t.tap(find.byIcon(Icons.person_outline_rounded).last);
         for (var i = 0; i < 3; i++) {
           await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
           await t.pump(const Duration(milliseconds: 300));
