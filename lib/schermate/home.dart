@@ -128,7 +128,6 @@ class _SchermataHomeState extends State<SchermataHome> with WidgetsBindingObserv
               gradient: gradienteBottone,
               shape: BoxShape.circle,
               border: Border.all(color: vernice2, width: 5),
-              boxShadow: [BoxShadow(color: terracotta.withValues(alpha: .3), blurRadius: 16, offset: const Offset(0, 6))],
             ),
             child: const Icon(Icons.add_rounded, color: bianco, size: 30),
           ),

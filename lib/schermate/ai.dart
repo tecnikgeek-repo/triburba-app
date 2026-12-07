@@ -2024,7 +2024,7 @@ class _BollaAiState extends State<BollaAi> with SingleTickerProviderStateMixin {
               colors: [_viola, _turchese, Color(0xFF1AA39A), _viola],
               transform: GradientRotation(_c.value * 2 * math.pi),
             ),
-            boxShadow: [BoxShadow(color: _viola.withValues(alpha: .55), blurRadius: 22, offset: const Offset(0, 8))],
+            boxShadow: [BoxShadow(color: _viola.withValues(alpha: .35), blurRadius: 18)], // alone uniforme: spostata in basso sembrava un solco
           ),
           child: figlio,
         ),
