@@ -113,9 +113,31 @@ class _SchermataHomeState extends State<SchermataHome> with WidgetsBindingObserv
           const Positioned(right: 16, bottom: 16, child: BollaAi()),
         ],
       ),
+      // il + in una bolla rotonda al centro, mezza fuori dalla barra (uguale alla webapp)
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: Semantics(
+        button: true,
+        label: 'Scrivi',
+        child: GestureDetector(
+          onTap: _scrivi,
+          child: Container(
+            width: 62,
+            height: 62,
+            margin: const EdgeInsets.only(top: 40),
+            decoration: BoxDecoration(
+              gradient: gradienteBottone,
+              shape: BoxShape.circle,
+              border: Border.all(color: vernice2, width: 5),
+              boxShadow: [BoxShadow(color: terracotta.withValues(alpha: .3), blurRadius: 16, offset: const Offset(0, 6))],
+            ),
+            child: const Icon(Icons.add_rounded, color: bianco, size: 30),
+          ),
+        ),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _scheda,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        // solo icone: il nome resta per chi usa la lettura dello schermo
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
         onDestinationSelected: (i) {
           if (i == 2) {
             _scrivi();
@@ -127,15 +149,8 @@ class _SchermataHomeState extends State<SchermataHome> with WidgetsBindingObserv
         destinations: [
           const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
           const NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map_rounded), label: 'Mappa'),
-          NavigationDestination(
-            icon: Container(
-              width: 50,
-              height: 36,
-              decoration: BoxDecoration(gradient: gradienteBottone, borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.add_rounded, color: bianco, size: 28),
-            ),
-            label: 'Scrivi',
-          ),
+          // posto della bolla: vuoto, il tocco apre comunque Scrivi
+          const NavigationDestination(icon: SizedBox(width: 62, height: 24), label: 'Scrivi'),
           NavigationDestination(
             icon: Badge(
               isLabelVisible: n > 0,
