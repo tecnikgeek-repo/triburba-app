@@ -148,7 +148,7 @@ class _BarraSospesa extends StatelessWidget {
 
   static const double _alta = 62; // altezza della pillola
   static const double _bolla = 56; // diametro del +
-  static const double _sopra = 22; // quanto la bolla esce sopra la pillola
+  static const double _solco = 6; // spazio vuoto fra il + e la pillola (1.0.76: il + sta al centro della barra)
 
   @override
   Widget build(BuildContext context) {
@@ -199,14 +199,13 @@ class _BarraSospesa extends StatelessWidget {
       color: vernice,
       padding: EdgeInsets.fromLTRB(14, 0, 14, basso > 0 ? basso + 4 : 12),
       child: SizedBox(
-        height: _alta + _sopra,
+        height: _alta,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(
-              top: _sopra,
               child: CustomPaint(
-                painter: _FondoBarra(fondo: superficie, bordo: linea2, raggioTaglio: _bolla / 2 + 7, centroTaglio: _bolla / 2 - _sopra),
+                painter: _FondoBarra(fondo: superficie, bordo: linea2, raggioTaglio: _bolla / 2 + _solco),
                 child: Row(
                   children: [
                     voce(0, Icons.home_outlined, Icons.home_rounded, 'Home'),
@@ -218,10 +217,7 @@ class _BarraSospesa extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
+            Positioned.fill(
               child: Center(
                 child: Semantics(
                   button: true,
@@ -231,7 +227,7 @@ class _BarraSospesa extends StatelessWidget {
                     child: Container(
                       width: _bolla,
                       height: _bolla,
-                      decoration: BoxDecoration(gradient: gradienteBottone, shape: BoxShape.circle),
+                      decoration: BoxDecoration(gradient: gradienteBottone, shape: BoxShape.circle, border: Border.all(color: superficie, width: 3)), // bordo del colore della barra
                       child: const Icon(Icons.add_rounded, color: bianco, size: 30),
                     ),
                   ),
@@ -245,17 +241,17 @@ class _BarraSospesa extends StatelessWidget {
   }
 }
 
-/// Fondo della barra: pillola col taglio tondo in alto al centro, filo sottile tutto intorno.
+/// Fondo della barra: pillola col solco tondo al centro (attorno al +), filo sottile tutto intorno.
 class _FondoBarra extends CustomPainter {
-  _FondoBarra({required this.fondo, required this.bordo, required this.raggioTaglio, required this.centroTaglio});
+  _FondoBarra({required this.fondo, required this.bordo, required this.raggioTaglio});
 
   final Color fondo, bordo;
-  final double raggioTaglio, centroTaglio;
+  final double raggioTaglio;
 
   @override
   void paint(Canvas canvas, Size size) {
     final pillola = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.height / 2)));
-    final taglio = Path()..addOval(Rect.fromCircle(center: Offset(size.width / 2, centroTaglio), radius: raggioTaglio));
+    final taglio = Path()..addOval(Rect.fromCircle(center: Offset(size.width / 2, size.height / 2), radius: raggioTaglio));
     final forma = Path.combine(PathOperation.difference, pillola, taglio);
     canvas.drawPath(forma, Paint()..color = fondo);
     canvas.drawPath(forma, Paint()..color = bordo..style = PaintingStyle.stroke..strokeWidth = 1);
