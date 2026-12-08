@@ -119,7 +119,7 @@ class SchermataNotificheState extends State<SchermataNotifiche> {
                       ],
                     )
                   : ListView.separated(
-                      padding: const EdgeInsets.only(bottom: 90),
+                      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 20),
                       itemCount: n.length,
                       separatorBuilder: (_, _) => const Divider(height: 1, indent: 72),
                       itemBuilder: (c, i) {

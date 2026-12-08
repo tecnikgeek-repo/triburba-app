@@ -74,7 +74,7 @@ class _SchermataMappaState extends State<SchermataMappa> {
           : RefreshIndicator(
               onRefresh: _carica,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 90),
+                padding: EdgeInsets.fromLTRB(12, 4, 12, MediaQuery.paddingOf(context).bottom + 20),
                 children: [
                   MappaDisegno(mappa: m, onApri: (q) => apriQuartiere(context, q.slug)),
                   Padding(

@@ -99,6 +99,8 @@ class _SchermataHomeState extends State<SchermataHome>
     final io = stato.io;
     final n = stato.notifiche;
     return Scaffold(
+      // 1.0.77: come la webapp: i contenuti scorrono sotto la barra sospesa (niente fascia piena dietro)
+      extendBody: true,
       body: Stack(
         children: [
           IndexedStack(
@@ -119,7 +121,18 @@ class _SchermataHomeState extends State<SchermataHome>
             ],
           ),
           // triburba-ai: la bolla in basso a destra, sopra la barra (come nell'app Paydea)
-          const Positioned(right: 16, bottom: 16, child: BollaAi()),
+          // il contesto del corpo: con extendBody il suo margine in basso comprende la barra
+          Positioned.fill(
+            child: Builder(
+              builder: (c) => Align(
+                alignment: Alignment.bottomRight,
+                child: Padding(
+                  padding: EdgeInsets.only(right: 16, bottom: MediaQuery.paddingOf(c).bottom + 12),
+                  child: const BollaAi(),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
       // barra sospesa con il taglio tondo attorno al + (stile app di banca, uguale alla webapp)
@@ -196,7 +209,7 @@ class _BarraSospesa extends StatelessWidget {
     }
 
     return Container(
-      color: vernice,
+      color: Colors.transparent,
       padding: EdgeInsets.fromLTRB(14, 0, 14, basso > 0 ? basso + 4 : 12),
       child: SizedBox(
         height: _alta,

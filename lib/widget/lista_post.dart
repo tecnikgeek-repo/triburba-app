@@ -106,7 +106,7 @@ class ListaPostState extends State<ListaPost> with AutomaticKeepAliveClientMixin
         child: ListView.builder(
           controller: widget.controller,
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(top: 12, bottom: 90),
+          padding: EdgeInsets.only(top: 12, bottom: MediaQuery.paddingOf(context).bottom + 20),
           itemCount: pezzi.length + _post.length + (_altri && _post.isNotEmpty ? 1 : 0),
           itemBuilder: (c, i) {
             if (i < pezzi.length) return pezzi[i];
